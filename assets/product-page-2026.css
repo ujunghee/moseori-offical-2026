@@ -510,6 +510,13 @@
   opacity: 1;
 }
 
+@media (min-width: 990px) {
+  .p26-gallery-desktop .product-media-container {
+    width: min(100%, calc(85vh * var(--preview-ratio, 1)));
+    max-height: 85vh;
+  }
+}
+
 /* --- You may also like --- */
 .template-product-2026 .related-products__heading {
   font-family: "Times New Roman", Times, serif;

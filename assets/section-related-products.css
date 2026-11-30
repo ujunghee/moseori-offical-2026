@@ -67,6 +67,7 @@
   aspect-ratio: 1.5 / 2;
   overflow: hidden;
   margin-bottom: 0.5rem;
+  background: #f3f0ea;
 }
 
 .related-card__media img {
