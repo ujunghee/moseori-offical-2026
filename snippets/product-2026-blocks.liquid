@@ -63,7 +63,7 @@
       {%- if product.description != blank -%}
         <div class="p26-description" data-p26-details {{ block.shopify_attributes }}>
           <details class="p26-description__item" data-panel="information">
-            <summary class="p26-description__toggle">Information</summary>
+            <summary class="p26-description__toggle">Product Information</summary>
             <div class="product__description rte"></div>
           </details>
           <details class="p26-description__item" data-panel="size">
@@ -90,11 +90,10 @@
             });
 
             function panelFor(text) {
-              var title = (text || '').replace(/\s+/g, ' ').trim().toLowerCase();
-              if (!title || title.length > 40) return null;
-              if (/size|사이즈|measurement|치수/.test(title)) return 'size';
-              if (/composition|소재|성분|material|fabric/.test(title)) return 'composition';
-              if (/product note|information|detail|description|설명|노트/.test(title)) return 'information';
+              var title = (text || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[:：]\s*$/, '');
+              if (title === 'product information' || title === 'information' || title === '제품 정보') return 'information';
+              if (title === 'size' || title === 'size measurement' || title === '사이즈') return 'size';
+              if (title === 'composition' || title === '소재' || title === '성분') return 'composition';
               return null;
             }
 
@@ -116,6 +115,15 @@
               if (node.nodeType !== 1) {
                 if (node.textContent && node.textContent.trim()) panels[current].appendChild(node);
                 return;
+              }
+              if (node.tagName === 'TABLE') {
+                var firstCell = node.querySelector('th, td');
+                var tableKey = panelFor(firstCell ? firstCell.textContent : '');
+                if (tableKey) {
+                  current = tableKey;
+                  panels[tableKey].appendChild(node);
+                  return;
+                }
               }
               if (node.tagName === 'DETAILS') {
                 var summary = node.querySelector('summary');
