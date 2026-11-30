@@ -119,26 +119,6 @@
         </div>
       {%- endif -%}
     </slider-component>
-    {%- if product.media.size > 1 -%}
-      <div class="p26-filmstrip" role="tablist">
-        {%- for media in product.media -%}
-          <button
-            type="button"
-            class="p26-filmstrip__item{% if media.id == featured_media.id %} is-active{% endif %}"
-            data-target="{{ section.id }}-{{ media.id }}"
-            aria-label="{{ 'products.product.media.load_image' | t: index: forloop.index }}"
-            aria-current="{% if media.id == featured_media.id %}true{% else %}false{% endif %}"
-            role="tab"
-          >
-            {% if media.media_type == 'image' %}
-              {{ media.preview_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: media.alt, class: 'p26-filmstrip__img' }}
-            {% else %}
-              <span class="p26-filmstrip__placeholder">{{ 'product-' | append: media.position | placeholder_svg_tag }}</span>
-            {% endif %}
-          </button>
-        {%- endfor -%}
-      </div>
-    {%- endif -%}
   </div>
 </div>
 
@@ -148,36 +128,14 @@
   if (!g) return;
   var thumbs = g.querySelectorAll('.p26-thumb');
 
-  var filmstrip = g.querySelectorAll('.p26-filmstrip__item');
-
-  function markActive(id, buttons) {
-    buttons.forEach(function(x) {
-      var on = x.getAttribute('data-target') === id;
-      x.classList.toggle('is-active', on);
-      x.setAttribute('aria-current', on ? 'true' : 'false');
-    });
-  }
-
-  function showMedia(id) {
-    var slide = slider && slider.querySelector('[data-media-id="' + id + '"]');
-    if (slide && slider.offsetWidth) {
-      slider.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
-    } else {
-      var desktop = g.querySelector('.p26-media-item-desktop[data-media-id="' + id + '"]');
-      if (desktop) desktop.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    markActive(id, thumbs);
-    markActive(id, filmstrip);
-  }
-
   thumbs.forEach(function(t) {
     t.addEventListener('click', function() {
-      showMedia(this.getAttribute('data-target'));
-    });
-  });
-  filmstrip.forEach(function(t) {
-    t.addEventListener('click', function() {
-      showMedia(this.getAttribute('data-target'));
+      var id = this.getAttribute('data-target');
+      thumbs.forEach(function(x){ x.classList.remove('is-active'); x.setAttribute('aria-current','false'); });
+      this.classList.add('is-active');
+      this.setAttribute('aria-current','true');
+      var s = g.querySelector('.p26-media-item-desktop[data-media-id="' + id + '"]');
+      if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 
