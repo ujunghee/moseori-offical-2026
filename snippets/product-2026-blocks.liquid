@@ -61,31 +61,32 @@
 
     {%- when 'description' -%}
       {%- if product.description != blank -%}
-        <div class="p26-description" {{ block.shopify_attributes }}>
-          <div class="p26-tabs" data-p26-tabs>
-            <div class="p26-tabs__nav" role="tablist">
-              <button type="button" class="p26-tabs__btn is-active" role="tab" aria-selected="true" data-tab="information">Information</button>
-              <button type="button" class="p26-tabs__btn" role="tab" aria-selected="false" data-tab="size">Size</button>
-              <button type="button" class="p26-tabs__btn" role="tab" aria-selected="false" data-tab="composition">Composition</button>
-            </div>
-            <div class="p26-tabs__panel product__description rte is-active" data-panel="information" role="tabpanel"></div>
-            <div class="p26-tabs__panel product__description rte" data-panel="size" role="tabpanel" hidden></div>
-            <div class="p26-tabs__panel product__description rte" data-panel="composition" role="tabpanel" hidden></div>
-            <div class="p26-tabs__source" hidden>{{ product.description }}</div>
-          </div>
+        <div class="p26-description" data-p26-details {{ block.shopify_attributes }}>
+          <details class="p26-description__item" data-panel="information">
+            <summary class="p26-description__toggle">Information</summary>
+            <div class="product__description rte"></div>
+          </details>
+          <details class="p26-description__item" data-panel="size">
+            <summary class="p26-description__toggle">Size</summary>
+            <div class="product__description rte"></div>
+          </details>
+          <details class="p26-description__item" data-panel="composition">
+            <summary class="p26-description__toggle">Composition</summary>
+            <div class="product__description rte"></div>
+          </details>
+          <div class="p26-tabs__source" hidden>{{ product.description }}</div>
         </div>
         <script>
           (function () {
             var root = document.currentScript.previousElementSibling;
-            if (!root || !root.matches('.p26-description')) root = document.querySelector('[data-p26-tabs]');
-            else root = root.querySelector('[data-p26-tabs]');
-            if (!root || root.dataset.ready) return;
+            if (!root || !root.hasAttribute('data-p26-details')) return;
+            if (root.dataset.ready) return;
             root.dataset.ready = 'true';
 
             var source = root.querySelector('.p26-tabs__source');
             var panels = {};
-            root.querySelectorAll('[data-panel]').forEach(function (panel) {
-              panels[panel.getAttribute('data-panel')] = panel;
+            root.querySelectorAll('[data-panel]').forEach(function (item) {
+              panels[item.getAttribute('data-panel')] = item.querySelector('.product__description');
             });
 
             function panelFor(text) {
@@ -134,27 +135,9 @@
             });
             source.remove();
 
-            var buttons = Array.from(root.querySelectorAll('.p26-tabs__btn'));
-            buttons.forEach(function (button) {
-              var panel = panels[button.getAttribute('data-tab')];
-              if (!panel || !panel.textContent.trim()) button.hidden = true;
-            });
-
-            function show(name) {
-              buttons.forEach(function (button) {
-                var on = button.getAttribute('data-tab') === name;
-                button.classList.toggle('is-active', on);
-                button.setAttribute('aria-selected', on ? 'true' : 'false');
-                panels[button.getAttribute('data-tab')].hidden = !on;
-              });
-            }
-
-            var first = buttons.find(function (button) { return !button.hidden; });
-            if (first) show(first.getAttribute('data-tab'));
-            buttons.forEach(function (button) {
-              button.addEventListener('click', function () {
-                if (!button.hidden) show(button.getAttribute('data-tab'));
-              });
+            root.querySelectorAll('[data-panel]').forEach(function (item) {
+              var panel = panels[item.getAttribute('data-panel')];
+              if (!panel || !panel.textContent.trim()) item.hidden = true;
             });
           })();
         </script>
