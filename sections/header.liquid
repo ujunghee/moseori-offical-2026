@@ -266,7 +266,12 @@
   {%- liquid
     assign menu_current = ''
     if request.page_type == 'product'
-      assign menu_current = 'house'
+      assign product_collection = collection.handle | downcase
+      if product_collection == 'all' or product_collection == 'tops' or product_collection == 'bags' or product_collection == 'hats' or product_collection == 'accessories'
+        assign menu_current = product_collection
+      else
+        assign menu_current = 'house'
+      endif
     elsif request.page_type == 'collection'
       assign menu_current = collection.handle | downcase
     elsif request.page_type == 'page'
