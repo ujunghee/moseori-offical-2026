@@ -93,13 +93,14 @@
     
     .nav-menu a { 
       text-decoration: none;
-      color: var(--main-color-black);
+      color: #000;
       font-weight: 500;
       font-family: "Times New Roman", Times, serif;
       font-size: 14px;
-      transition: .3s;
+      transition: opacity .3s;
       display: block;
       padding: 1px 6px;
+      background: transparent;
     }
     .nav-menu-mb a {
       text-decoration: none;
@@ -110,9 +111,14 @@
       display: block;
       padding: 1px 6px;
     }
+    .nav-menu.is-picked a {
+      opacity: 0.4;
+    }
+    .nav-menu a.is-current,
     .nav-menu a:hover {
-      background: black;
-      color: white;
+      background: transparent;
+      color: #000;
+      opacity: 1;
     }
     
     /* 아코디언 메뉴 스타일 */
@@ -230,11 +236,13 @@
     {%- if settings.logo != blank -%}
       <div class="header__heading-logo-wrapper">
         {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
+        {%- assign logo_height = settings.logo_width | times: 20.5 | divided_by: 90.7 | round -%}
        {% if template == 'index' %}
         <img src="{{ 'moseori_logo_w.svg' | asset_url }}" 
              id="header-logo"
              class="header__heading-logo"
              width="{{ settings.logo_width }}" 
+             height="{{ logo_height }}"
              alt="{{ logo_alt }}"
              loading="lazy">
       {% else %}
@@ -242,6 +250,7 @@
              id="header-logo"
              class="header__heading-logo"
              width="{{ settings.logo_width }}" 
+             height="{{ logo_height }}"
              alt="{{ logo_alt }}"
              loading="lazy">
       {% endif %}
@@ -276,6 +285,33 @@
       <li><a href="/pages/contact">Contact</a></li>
     </ul>
   </div>
+
+  <script>
+    (function () {
+      var menu = document.querySelector('.nav-menu');
+      if (!menu) return;
+      var links = menu.querySelectorAll('a');
+
+      function select(link) {
+        menu.classList.add('is-picked');
+        links.forEach(function (item) {
+          item.classList.toggle('is-current', item === link);
+        });
+      }
+
+      var path = window.location.pathname.replace(/\/$/, '') || '/';
+      links.forEach(function (link) {
+        var href = link.getAttribute('href');
+        if (href) {
+          var linkPath = href.replace(/\/$/, '');
+          if (linkPath === path) select(link);
+        }
+        link.addEventListener('click', function () {
+          select(link);
+        });
+      });
+    })();
+  </script>
 
   <div class="header-cart">
     <a href="javascript:void(0);" class="cart-icon" onclick="openCartPopup(); return false;"> 

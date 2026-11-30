@@ -225,14 +225,25 @@
   gap: 1.2rem;
 }
 
+.p26 .product-form__input--pill {
+  gap: 0.4rem;
+  margin-top: -1.4rem;
+  margin-bottom: -1.4rem;
+  margin-left: -1.2rem;
+}
+
 .p26 .product-form__input--swatch .swatch-input__input + .swatch-input__label {
   margin: 0;
 }
 
 .p26 .product-form__input--pill input[type='radio'] + label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: auto;
-  min-width: 0;
-  padding: 0;
+  min-width: 4.4rem;
+  min-height: 4.4rem;
+  padding: 1.4rem 1.2rem;
 }
 
 .p26 .product-form__input--pill input[type='radio']:first-of-type + label {
