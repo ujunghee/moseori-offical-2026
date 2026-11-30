@@ -61,10 +61,103 @@
 
     {%- when 'description' -%}
       {%- if product.description != blank -%}
-        <details class="p26-description" {{ block.shopify_attributes }}>
-          <summary class="p26-description__toggle">Product Details</summary>
-          <div class="product__description rte quick-add-hidden">{{ product.description }}</div>
-        </details>
+        <div class="p26-description" {{ block.shopify_attributes }}>
+          <div class="p26-tabs" data-p26-tabs>
+            <div class="p26-tabs__nav" role="tablist">
+              <button type="button" class="p26-tabs__btn is-active" role="tab" aria-selected="true" data-tab="information">Information</button>
+              <button type="button" class="p26-tabs__btn" role="tab" aria-selected="false" data-tab="size">Size</button>
+              <button type="button" class="p26-tabs__btn" role="tab" aria-selected="false" data-tab="composition">Composition</button>
+            </div>
+            <div class="p26-tabs__panel product__description rte is-active" data-panel="information" role="tabpanel"></div>
+            <div class="p26-tabs__panel product__description rte" data-panel="size" role="tabpanel" hidden></div>
+            <div class="p26-tabs__panel product__description rte" data-panel="composition" role="tabpanel" hidden></div>
+            <div class="p26-tabs__source" hidden>{{ product.description }}</div>
+          </div>
+        </div>
+        <script>
+          (function () {
+            var root = document.currentScript.previousElementSibling;
+            if (!root || !root.matches('.p26-description')) root = document.querySelector('[data-p26-tabs]');
+            else root = root.querySelector('[data-p26-tabs]');
+            if (!root || root.dataset.ready) return;
+            root.dataset.ready = 'true';
+
+            var source = root.querySelector('.p26-tabs__source');
+            var panels = {};
+            root.querySelectorAll('[data-panel]').forEach(function (panel) {
+              panels[panel.getAttribute('data-panel')] = panel;
+            });
+
+            function panelFor(text) {
+              var title = (text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+              if (!title || title.length > 40) return null;
+              if (/size|사이즈|measurement|치수/.test(title)) return 'size';
+              if (/composition|소재|성분|material|fabric/.test(title)) return 'composition';
+              if (/product note|information|detail|description|설명|노트/.test(title)) return 'information';
+              return null;
+            }
+
+            function take(nodes, key) {
+              nodes.forEach(function (node) {
+                if (node.nodeType === 3 && !node.textContent.trim()) return;
+                panels[key].appendChild(node);
+              });
+            }
+
+            var nodes = Array.from(source.childNodes);
+            if (nodes.filter(function (node) { return node.nodeType === 1; }).length === 1) {
+              var only = nodes.filter(function (node) { return node.nodeType === 1; })[0];
+              if (only.tagName === 'DIV') nodes = Array.from(only.childNodes);
+            }
+
+            var current = 'information';
+            nodes.forEach(function (node) {
+              if (node.nodeType !== 1) {
+                if (node.textContent && node.textContent.trim()) panels[current].appendChild(node);
+                return;
+              }
+              if (node.tagName === 'DETAILS') {
+                var summary = node.querySelector('summary');
+                var key = panelFor(summary ? summary.textContent : '') || current;
+                current = key;
+                take(Array.from(node.childNodes).filter(function (child) { return child !== summary; }), key);
+                return;
+              }
+              if (/^H[1-6]$/.test(node.tagName) || node.tagName === 'P' || node.tagName === 'DIV') {
+                var key = panelFor(node.textContent);
+                if (key) {
+                  current = key;
+                  return;
+                }
+              }
+              panels[current].appendChild(node);
+            });
+            source.remove();
+
+            var buttons = Array.from(root.querySelectorAll('.p26-tabs__btn'));
+            buttons.forEach(function (button) {
+              var panel = panels[button.getAttribute('data-tab')];
+              if (!panel || !panel.textContent.trim()) button.hidden = true;
+            });
+
+            function show(name) {
+              buttons.forEach(function (button) {
+                var on = button.getAttribute('data-tab') === name;
+                button.classList.toggle('is-active', on);
+                button.setAttribute('aria-selected', on ? 'true' : 'false');
+                panels[button.getAttribute('data-tab')].hidden = !on;
+              });
+            }
+
+            var first = buttons.find(function (button) { return !button.hidden; });
+            if (first) show(first.getAttribute('data-tab'));
+            buttons.forEach(function (button) {
+              button.addEventListener('click', function () {
+                if (!button.hidden) show(button.getAttribute('data-tab'));
+              });
+            });
+          })();
+        </script>
       {%- endif -%}
 
     {%- when 'sku' -%}
