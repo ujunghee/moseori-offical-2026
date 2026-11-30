@@ -44,11 +44,11 @@
   align-self: start;
 }
 
-/* PC 전용: 세로 스택 (모바일에서 숨김) */
+/* PC 전용: 세로 스택 (테블릿·모바일에서 숨김) */
 .p26-gallery-desktop {
   display: none;
 }
-@media (min-width: 750px) {
+@media (min-width: 990px) {
   .p26-gallery-desktop {
     display: block;
   }
@@ -58,7 +58,7 @@
 }
 
 /* PC: 세로 스택 + 확대 */
-@media (min-width: 750px) {
+@media (min-width: 990px) {
   .p26-gallery-desktop .p26-media-list-desktop {
     display: flex;
     flex-direction: column;
@@ -96,8 +96,8 @@
   }
 }
 
-/* 모바일: PC 갤러리 숨김, 모바일 갤러리 강제 표시 */
-@media (max-width: 749px) {
+/* 테블릿·모바일: PC 갤러리 숨김, 슬라이더 갤러리 표시 */
+@media (max-width: 989px) {
   .p26-gallery-desktop {
     display: none !important;
   }
@@ -320,8 +320,17 @@
   content: '−';
 }
 
-/* --- 모바일: 갤러리 슬라이더 (theme slider--mobile 그대로 사용) --- */
-@media (max-width: 749px) {
+/* --- 테블릿·모바일: 갤러리 슬라이더 --- */
+@media (max-width: 989px) {
+  .p26-gallery .slider.slider--mobile {
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .p26-gallery-inner {
     flex-direction: column;
     min-height: 0;
@@ -431,6 +440,41 @@
     pointer-events: none;
     font-size: 1.3rem;
     gap: .6rem;
+  }
+}
+
+/* 모바일: 이미지 위, 상품정보 아래 */
+@media (max-width: 749px) {
+  .p26__wrap {
+    padding: 0;
+  }
+}
+
+/* 테블릿: 왼쪽 슬라이더, 오른쪽 상품정보 */
+@media (min-width: 750px) and (max-width: 989px) {
+  .p26__wrap {
+    padding: 0 4rem;
+  }
+
+  .p26__grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(28rem, 34rem);
+    gap: 3.2rem 4rem;
+  }
+
+  .p26__info {
+    padding: 0;
+  }
+
+  .p26-gallery .p26-gallery-mobile,
+  .p26-gallery .p26-gallery-mobile .product__media-list,
+  .p26-gallery .product__media-item {
+    min-height: 62rem;
+  }
+
+  .p26-gallery .product__media-item img,
+  .p26-gallery .product__media-item video {
+    object-fit: contain;
+    max-height: 70vh;
   }
 }
 
