@@ -210,7 +210,7 @@
 .p26 variant-selects {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 2.4rem;
   margin-top: 2.4rem;
 }
 
