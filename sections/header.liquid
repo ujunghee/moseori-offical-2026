@@ -263,26 +263,40 @@
   {%- if request.page_type == 'index' -%}
   {%- endif -%}
   <button class="menu-open" type="button">menu</button> 
-  <div class="nav-menu">
+  {%- liquid
+    assign menu_current = ''
+    if request.page_type == 'product'
+      assign menu_current = 'house'
+    elsif request.page_type == 'collection'
+      assign menu_current = collection.handle | downcase
+    elsif request.page_type == 'page'
+      assign menu_current = page.handle | downcase
+    endif
+    assign house_open = false
+    if menu_current == 'house' or menu_current == 'all' or menu_current == 'tops' or menu_current == 'bags' or menu_current == 'hats' or menu_current == 'accessories'
+      assign house_open = true
+    endif
+  -%}
+  <div class="nav-menu{% if menu_current != blank %} is-picked{% endif %}">
     <ul>
       <!-- <li><a href="{{ routes.root_url }}">Home</a></li> -->
-      <li class="has-submenu">
-        <a class="open">House</a>
+      <li class="has-submenu{% if house_open %} open{% endif %}">
+        <a class="open{% if menu_current == 'house' %} is-current{% endif %}">House</a>
         <ul class="submenu">
           <!-- 판매될 제품 카테고리 -->
-            <li><a href="/collections/All">All</a></li>
-            <li><a href="/collections/Tops">Tops</a></li>
-            <li><a href="/collections/Bags">Bags</a></li>
-            <li><a href="/collections/Hats">Hats</a></li>
-            <li><a href="/collections/Accessories">Accessories</a></li>
+            <li><a href="/collections/All"{% if menu_current == 'all' %} class="is-current"{% endif %}>All</a></li>
+            <li><a href="/collections/Tops"{% if menu_current == 'tops' %} class="is-current"{% endif %}>Tops</a></li>
+            <li><a href="/collections/Bags"{% if menu_current == 'bags' %} class="is-current"{% endif %}>Bags</a></li>
+            <li><a href="/collections/Hats"{% if menu_current == 'hats' %} class="is-current"{% endif %}>Hats</a></li>
+            <li><a href="/collections/Accessories"{% if menu_current == 'accessories' %} class="is-current"{% endif %}>Accessories</a></li>
         </ul>
       </li>
       {%- comment -%}
       <li><a href="/pages/collections">Collections</a></li>
       {%- endcomment -%}
       <!-- 그 외에 카테고리 -->
-      <li><a href="/pages/about">About</a></li>
-      <li><a href="/pages/contact">Contact</a></li>
+      <li><a href="/pages/about"{% if menu_current == 'about' %} class="is-current"{% endif %}>About</a></li>
+      <li><a href="/pages/contact"{% if menu_current == 'contact' %} class="is-current"{% endif %}>Contact</a></li>
     </ul>
   </div>
 
