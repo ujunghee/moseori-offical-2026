@@ -159,6 +159,15 @@
     slider.addEventListener('mouseup', function() { isDown = false; slider.classList.remove('is-dragging'); });
     slider.addEventListener('mouseleave', function() { isDown = false; slider.classList.remove('is-dragging'); });
   }
+
+  g.querySelectorAll('.product-media-container img, .product-media-container video').forEach(function (media) {
+    var box = media.closest('.product-media-container');
+    if (!box) return;
+    function ready() { box.classList.add('is-ready'); }
+    if (media.tagName === 'IMG' && media.complete && media.naturalWidth) ready();
+    else media.addEventListener('load', ready);
+    media.addEventListener('error', ready);
+  });
 })();
 </script>
 {% comment %}
