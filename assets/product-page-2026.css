@@ -62,7 +62,6 @@
   .p26-gallery-desktop .p26-media-list-desktop {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
     margin: 0;
     padding: 0;
   }
